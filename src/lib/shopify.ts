@@ -7,11 +7,11 @@ import { toast } from 'sonner';
 import { productsDatabase, ProductData, getProductByHandle as getLocalProduct } from '@/data/productsDatabase';
 import { productImages, getMainImage, getHomepageImage, getHoverImage, getGalleryImages } from '@/data/productImages';
 
-// Shopify API Configuration
+// Shopify API Configuration - NEW STORE
 const SHOPIFY_API_VERSION = '2025-07';
-const SHOPIFY_STORE_PERMANENT_DOMAIN = 'svb5cp-zw.myshopify.com';
+const SHOPIFY_STORE_PERMANENT_DOMAIN = 'my-first-repo-avh7m.myshopify.com';
 const SHOPIFY_STOREFRONT_URL = `https://${SHOPIFY_STORE_PERMANENT_DOMAIN}/api/${SHOPIFY_API_VERSION}/graphql.json`;
-const SHOPIFY_STOREFRONT_TOKEN = '7d6a44ecfed34939cb0e9a03c83fe770';
+const SHOPIFY_STOREFRONT_TOKEN = '97610b8f6cea22a1bb0f27bdf4c9d46a';
 
 // ShopifyProduct interface
 export interface ShopifyProduct {
