@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -23,19 +22,13 @@ import TermsAndConditions from "./pages/TermsAndConditions";
 import ProductDetail from "./pages/ProductDetail";
 import NotFound from "./pages/NotFound";
 import ScrollToTopOnNavigate from "./components/ScrollToTopOnNavigate";
-import { useCartStore } from "./stores/cartStore";
+import { useCartSync } from "./hooks/useCartSync";
 
 const queryClient = new QueryClient();
 
-// Component to cleanup cart on app load
-const CartCleanup = () => {
-  const cleanupLocalVariants = useCartStore(state => state.cleanupLocalVariants);
-  
-  useEffect(() => {
-    // Clean up any local variants from old sessions to ensure unified Shopify checkout
-    cleanupLocalVariants();
-  }, [cleanupLocalVariants]);
-  
+// Component to sync cart with Shopify on app load
+const CartSyncManager = () => {
+  useCartSync();
   return null;
 };
 
@@ -49,7 +42,7 @@ const App = () => (
               <Toaster />
               <Sonner />
               <BrowserRouter>
-                <CartCleanup />
+                <CartSyncManager />
                 <FloatingWhatsApp />
                 <ScrollToTopOnNavigate />
                 <Routes>
