@@ -150,9 +150,9 @@ const EmailPopup = ({ forceOpen = false, onClose }: EmailPopupProps) => {
             <div className="p-8 pt-12 flex flex-col items-center text-center">
               {/* Logo */}
               <img
-                src="/suqa-oud-logo.svg"
+                src="/suqa-oud-logo-optimized.svg"
                 alt="SUQA OUD"
-                className="h-12 mb-6 invert"
+                className="h-20 mb-6"
               />
 
               {status === 'success' ? (
