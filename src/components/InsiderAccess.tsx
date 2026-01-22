@@ -4,6 +4,8 @@ import { Loader2, Check } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { z } from 'zod';
 import { motion, AnimatePresence } from 'framer-motion';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
 
 const emailSchema = z.string()
   .trim()
@@ -31,13 +33,27 @@ const InsiderAccess = () => {
     setStatus('loading');
     
     try {
-      await new Promise(resolve => setTimeout(resolve, 1500));
+      const { data, error } = await supabase.functions.invoke('klaviyo-subscribe', {
+        body: { email: email.trim() }
+      });
+
+      if (error) {
+        throw new Error(error.message || 'Subscription failed');
+      }
+
+      if (data?.error) {
+        throw new Error(data.error);
+      }
+
       setStatus('success');
       setEmail('');
+      toast.success(isRTL ? 'تم الاشتراك بنجاح!' : 'Successfully subscribed!');
       setTimeout(() => setStatus('idle'), 4000);
-    } catch {
+    } catch (err: any) {
       setStatus('error');
-      setErrorMessage('Something went wrong. Please try again.');
+      const message = err.message || (isRTL ? 'حدث خطأ. حاول مرة أخرى.' : 'Something went wrong. Please try again.');
+      setErrorMessage(message);
+      console.error('Klaviyo subscription error:', err);
     }
   };
 
