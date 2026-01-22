@@ -12,7 +12,7 @@ const EmailPopupTrigger = () => {
       {/* Side trigger button */}
       <motion.button
         onClick={() => setIsPopupOpen(true)}
-        className={`fixed top-1/2 -translate-y-1/2 z-[100] bg-[#7f4721] hover:bg-[#6a3a1b] text-white py-3 px-2 transition-all duration-300 shadow-lg ${
+        className={`fixed top-1/2 -translate-y-1/2 z-[100] bg-suqa-gold hover:bg-[#b8891a] text-white py-3 px-2 transition-all duration-300 shadow-lg ${
           isRTL 
             ? 'right-0 rounded-l-lg hover:translate-x-[-4px]' 
             : 'left-0 rounded-r-lg hover:translate-x-[4px]'
@@ -31,7 +31,7 @@ const EmailPopupTrigger = () => {
         }}
         whileHover={{ 
           scale: 1.02,
-          boxShadow: '0 8px 25px rgba(127, 71, 33, 0.4)'
+          boxShadow: '0 8px 25px rgba(201, 152, 29, 0.4)'
         }}
         aria-label={t('emailPopup.triggerText')}
       >
