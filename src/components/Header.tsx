@@ -29,6 +29,7 @@ const Header = ({
   const {
     countryCode,
     flag,
+    currency,
     isLoading: locationLoading
   } = useGeolocation();
   const {
@@ -143,6 +144,11 @@ const Header = ({
                     aria-label={`Flag of ${countryCode}`}
                   >
                     {flag}
+                  </span>
+
+                  {/* Currency (Shopify Markets) */}
+                  <span className="text-xs sm:text-sm font-medium px-2 py-1 rounded-full bg-muted text-foreground border border-border">
+                    {currency}
                   </span>
                 </>
               )}
