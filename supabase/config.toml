@@ -1,1 +1,4 @@
 project_id = "tftimemisacucqpuwowh"
+
+[functions.currency-rates]
+verify_jwt = false
