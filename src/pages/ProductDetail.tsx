@@ -6,6 +6,7 @@ import { Minus, Plus, ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react'
 import { fetchProductByHandle, fetchShopifyProducts, ShopifyProduct } from '@/lib/shopify';
 import { useCartStore } from '@/stores/cartStore';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { useCurrency } from '@/contexts/CurrencyContext';
 import { toast } from 'sonner';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -529,10 +530,16 @@ const ProductDetail = () => {
               );
             })()}
 
-            {/* Price */}
-            <p className="text-xl lg:text-2xl font-bold tracking-wider mb-8 text-[#7f4721]">
-              {currencyCode} {parseFloat(price).toFixed(0)}
-            </p>
+            {/* Price - with currency conversion */}
+            {(() => {
+              const { formatPrice } = useCurrency();
+              const priceAED = parseFloat(price);
+              return (
+                <p className="text-xl lg:text-2xl font-bold tracking-wider mb-8 text-[#7f4721]">
+                  {formatPrice(priceAED)}
+                </p>
+              );
+            })()}
 
             {/* Divider */}
             <div className="w-full h-px bg-border mb-8" />

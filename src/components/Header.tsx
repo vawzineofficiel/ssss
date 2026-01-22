@@ -5,9 +5,11 @@ import { useCartStore } from '@/stores/cartStore';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useGeolocation } from '@/hooks/useGeolocation';
+import { useCurrency } from '@/contexts/CurrencyContext';
 import CartDrawer from './CartDrawer';
 import SearchModal from './SearchModal';
 import CountrySelector from './CountrySelector';
+import CurrencySelector from './CurrencySelector';
 interface HeaderProps {
   variant?: 'transparent' | 'solid';
 }
@@ -147,6 +149,11 @@ const Header = ({
                 </>
               )}
             </button>
+
+            {/* Currency Selector */}
+            <div className="hidden md:block">
+              <CurrencySelector />
+            </div>
 
             {/* Language Toggle */}
             <button onClick={toggleLanguage} className="header-icon-premium group hidden md:flex items-center gap-1 px-2 py-1 rounded-md hover:bg-muted/50 transition-colors" aria-label="Toggle language">

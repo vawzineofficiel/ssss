@@ -7,6 +7,7 @@ import Footer from '@/components/Footer';
 import ScrollToTop from '@/components/ScrollToTop';
 import { fetchShopifyProducts } from '@/lib/shopify';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { useCurrency } from '@/contexts/CurrencyContext';
 import { getOfficialPrice } from '@/data/officialPrices';
 
 // Import local images for consistent design
@@ -66,7 +67,7 @@ const productOrder = ['gcc-signature', 'highness', 'royal', 'elite', 'vida', 'pr
 interface CarouselProduct {
   id: string;
   name: string;
-  price: string;
+  priceAED: number;
   image: string;
   hoverImage?: string;
   isSignature?: boolean;
@@ -77,6 +78,7 @@ interface CarouselProduct {
 const Categories = () => {
   const navigate = useNavigate();
   const { t, isRTL } = useLanguage();
+  const { formatPrice } = useCurrency();
   const [products, setProducts] = useState<CarouselProduct[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -89,13 +91,11 @@ const Categories = () => {
           if (!shopifyProduct) return null;
           const localImages = localImageMap[handle];
           const officialPrice = getOfficialPrice(handle);
-          const formattedPrice = officialPrice 
-            ? `AED ${officialPrice}` 
-            : `AED ${parseFloat(shopifyProduct.node.priceRange.minVariantPrice.amount).toFixed(0)}`;
+          const priceAED = officialPrice || parseFloat(shopifyProduct.node.priceRange.minVariantPrice.amount);
           return {
             id: handle,
             name: handle === 'gcc-signature' ? 'GCC' : shopifyProduct.node.title,
-            price: formattedPrice,
+            priceAED,
             image: localImages?.image || shopifyProduct.node.images.edges[0]?.node.url || '',
             hoverImage: localImages?.hoverImage,
             isSignature: handle === 'gcc-signature',
@@ -211,7 +211,7 @@ const Categories = () => {
                         <div className="product-info-inner">
                           <h3 className="product-title">{product.name}</h3>
                           <div className="product-price-wrapper">
-                            <span className="product-price">{product.price}</span>
+                            <span className="product-price">{formatPrice(product.priceAED)}</span>
                           </div>
                         </div>
                       </div>

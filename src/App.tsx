@@ -6,7 +6,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { AuthProvider } from "@/contexts/AuthContext";
-import SmoothScrollProvider from "./providers/SmoothScrollProvider";
+import { CurrencyProvider } from "@/contexts/CurrencyContext";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import OurStory from "./pages/OurStory";
@@ -37,7 +37,7 @@ const App = () => (
     <QueryClientProvider client={queryClient}>
       <LanguageProvider>
         <AuthProvider>
-          <SmoothScrollProvider>
+          <CurrencyProvider>
             <TooltipProvider>
               <Toaster />
               <Sonner />
@@ -65,7 +65,7 @@ const App = () => (
                 </Routes>
               </BrowserRouter>
             </TooltipProvider>
-          </SmoothScrollProvider>
+          </CurrencyProvider>
         </AuthProvider>
       </LanguageProvider>
     </QueryClientProvider>
