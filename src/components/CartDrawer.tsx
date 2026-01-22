@@ -5,7 +5,7 @@ import { useCartStore } from '@/stores/cartStore';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 const CartDrawer = () => {
-  const { t, isRTL, language } = useLanguage();
+  const { t, isRTL } = useLanguage();
   const { 
     items, 
     isOpen, 
@@ -236,10 +236,6 @@ const CartDrawer = () => {
                       {items[0]?.price.currencyCode || 'USD'} {totalPrice.toFixed(2)}
                     </span>
                   </div>
-
-                  <p className="text-xs text-muted-foreground">
-                    {language === 'ar' ? 'الشحن يُحسب عند الدفع.' : 'Shipping calculated at checkout.'}
-                  </p>
 
                   {/* Checkout Button */}
                   <button

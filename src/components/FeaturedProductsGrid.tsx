@@ -4,8 +4,6 @@ import { motion } from 'framer-motion';
 import { fetchShopifyProducts, ShopifyProduct } from '@/lib/shopify';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { getOfficialPrice } from '@/data/officialPrices';
-import { useGeolocation } from '@/hooks/useGeolocation';
-import { formatMoney } from '@/lib/money';
 
 // Homepage-specific images for Best Sellers section
 import gccHomepage from '@/assets/products/gcc-homepage.png';
@@ -154,30 +152,28 @@ const FeaturedProductsGrid = ({
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
-  const { countryCode } = useGeolocation();
-  const { t, language } = useLanguage();
+  const {
+    t
+  } = useLanguage();
 
   // Only show these 4 products in this section
   const featuredProductHandles = ['gcc-signature', 'vida', 'elite', 'highness'];
   useEffect(() => {
     const loadProducts = async () => {
       try {
-        const shopifyProducts = await fetchShopifyProducts(10, countryCode);
+        const shopifyProducts = await fetchShopifyProducts(10);
         // Filter to only show the 4 featured products
         const filteredProducts = shopifyProducts.filter((p: ShopifyProduct) => featuredProductHandles.includes(p.node.handle.toLowerCase()));
         const formattedProducts: Product[] = filteredProducts.map((p: ShopifyProduct) => {
           const handle = p.node.handle.toLowerCase();
           const officialPrice = getOfficialPrice(handle);
-          const marketCurrency = p.node.priceRange.minVariantPrice.currencyCode;
-          const priceAmount =
-            marketCurrency === 'AED' && officialPrice
-              ? officialPrice
-              : p.node.priceRange.minVariantPrice.amount;
           return {
             id: p.node.id,
             handle: p.node.handle,
             name: handle === 'gcc-signature' ? 'GCC' : p.node.title,
-            price: formatMoney(priceAmount, marketCurrency, language),
+            price: officialPrice 
+              ? `AED ${officialPrice}` 
+              : `AED ${parseFloat(p.node.priceRange.minVariantPrice.amount).toFixed(0)}`,
             image: homepageImages[handle] || p.node.images.edges[0]?.node.url || '',
             hoverImage: hoverImages[handle] || p.node.images.edges[1]?.node.url,
             isSignature: handle === 'gcc-signature',
@@ -199,7 +195,7 @@ const FeaturedProductsGrid = ({
       }
     };
     loadProducts();
-  }, [countryCode]);
+  }, []);
   const handleProductClick = (handle: string) => {
     if (onProductClick) {
       onProductClick(handle);

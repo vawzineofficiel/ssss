@@ -8,8 +8,6 @@ import ScrollToTop from '@/components/ScrollToTop';
 import { fetchShopifyProducts } from '@/lib/shopify';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { getOfficialPrice } from '@/data/officialPrices';
-import { useGeolocation } from '@/hooks/useGeolocation';
-import { formatMoney } from '@/lib/money';
 
 // Import local images for consistent design
 import privilege from '@/assets/products/privilege.png';
@@ -78,26 +76,22 @@ interface CarouselProduct {
 
 const Categories = () => {
   const navigate = useNavigate();
-  const { t, isRTL, language } = useLanguage();
-  const { countryCode } = useGeolocation();
+  const { t, isRTL } = useLanguage();
   const [products, setProducts] = useState<CarouselProduct[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const loadProducts = async () => {
       try {
-        const shopifyProducts = await fetchShopifyProducts(20, countryCode);
+        const shopifyProducts = await fetchShopifyProducts(20);
         const mappedProducts: CarouselProduct[] = productOrder.map(handle => {
           const shopifyProduct = shopifyProducts.find(p => p.node.handle === handle);
           if (!shopifyProduct) return null;
           const localImages = localImageMap[handle];
           const officialPrice = getOfficialPrice(handle);
-          const marketCurrency = shopifyProduct.node.priceRange.minVariantPrice.currencyCode;
-          const amount =
-            marketCurrency === 'AED' && officialPrice
-              ? officialPrice
-              : shopifyProduct.node.priceRange.minVariantPrice.amount;
-          const formattedPrice = formatMoney(amount, marketCurrency, language);
+          const formattedPrice = officialPrice 
+            ? `AED ${officialPrice}` 
+            : `AED ${parseFloat(shopifyProduct.node.priceRange.minVariantPrice.amount).toFixed(0)}`;
           return {
             id: handle,
             name: handle === 'gcc-signature' ? 'GCC' : shopifyProduct.node.title,
@@ -117,7 +111,7 @@ const Categories = () => {
       }
     };
     loadProducts();
-  }, [countryCode, language]);
+  }, []);
 
   const handleProductClick = (product: CarouselProduct) => {
     navigate(`/product/${product.handle}`);

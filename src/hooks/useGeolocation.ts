@@ -241,14 +241,15 @@ export const useGeolocation = () => {
     detectAndSetLocation();
   }, [detectAndSetLocation]);
 
-  const setCountry = useCallback((countryCode: string, countryName?: string) => {
+  const setCountry = useCallback((countryCode: string) => {
     const countryInfo = countries.find(c => c.code === countryCode);
+    if (!countryInfo) return;
 
     const newLocation: LocationData = {
-      country: countryInfo?.name || countryName || countryCode,
-      countryCode,
-      flag: getCountryFlag(countryCode),
-      currency: currencyMap[countryCode] || 'USD',
+      country: countryInfo.name,
+      countryCode: countryInfo.code,
+      flag: getCountryFlag(countryInfo.code),
+      currency: currencyMap[countryInfo.code] || 'USD',
       isLoading: false,
       error: null,
     };
