@@ -35,9 +35,8 @@ serve(async (req) => {
     }
 
     // Fetch fresh rates from FreeCurrencyAPI
-    // Base currency is AED (since products are priced in AED)
-    const currencies = "USD,SAR,KWD,QAR,BHD,OMR,GBP,EUR,JPY,CNY,INR,EGP,JOD,TRY,PKR,AUD,CAD,SGD,MYR";
-    const apiUrl = `https://api.freecurrencyapi.com/v1/latest?apikey=${FREECURRENCY_API_KEY}&base_currency=AED&currencies=${currencies}`;
+    // Using USD as base, get all available currencies (don't specify currencies param to get all)
+    const apiUrl = `https://api.freecurrencyapi.com/v1/latest?apikey=${FREECURRENCY_API_KEY}`;
     
     console.log("Fetching fresh rates from FreeCurrencyAPI...");
     
@@ -63,6 +62,8 @@ serve(async (req) => {
 
     const data = await response.json();
     
+    console.log("API Response:", JSON.stringify(data));
+    
     if (!data.data) {
       console.error("Invalid response from FreeCurrencyAPI:", data);
       return new Response(
@@ -71,8 +72,34 @@ serve(async (req) => {
       );
     }
 
-    // Add AED itself (1:1)
-    const rates = { AED: 1, ...data.data };
+    // Convert USD-based rates to AED-based rates
+    // data.data contains rates like: 1 USD = X currency
+    // We need: 1 AED = Y currency
+    // AED is not in the free plan, use a fixed USD/AED rate (approximately 3.6725)
+    const USD_TO_AED = 3.6725; // Fixed rate: 1 USD = 3.6725 AED
+    
+    const rates: Record<string, number> = { 
+      AED: 1,
+      USD: 1 / USD_TO_AED // 1 AED = ~0.2723 USD
+    };
+    
+    for (const [currency, usdRate] of Object.entries(data.data)) {
+      if (usdRate !== null && usdRate !== undefined && currency !== 'USD') {
+        // 1 USD = USD_TO_AED AED, and 1 USD = usdRate CURRENCY
+        // So 1 AED = usdRate / USD_TO_AED CURRENCY
+        rates[currency] = (usdRate as number) / USD_TO_AED;
+      }
+    }
+
+    // Add GCC currencies with fixed rates (pegged currencies)
+    rates['SAR'] = 3.75 / USD_TO_AED; // Saudi Riyal (pegged to USD at 3.75)
+    rates['KWD'] = 0.307 / USD_TO_AED; // Kuwaiti Dinar
+    rates['QAR'] = 3.64 / USD_TO_AED; // Qatari Riyal (pegged to USD at 3.64)
+    rates['BHD'] = 0.376 / USD_TO_AED; // Bahraini Dinar (pegged to USD at 0.376)
+    rates['OMR'] = 0.385 / USD_TO_AED; // Omani Rial (pegged to USD at 0.385)
+    rates['JOD'] = 0.709 / USD_TO_AED; // Jordanian Dinar (pegged to USD at 0.709)
+    rates['EGP'] = 51.0 / USD_TO_AED; // Egyptian Pound (approximate)
+    rates['PKR'] = 280.0 / USD_TO_AED; // Pakistani Rupee (approximate)
     
     // Update cache
     ratesCache = { data: rates, timestamp: Date.now() };
