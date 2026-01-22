@@ -5,6 +5,8 @@ import { Search, X, Loader2 } from 'lucide-react';
 import { searchProducts, ShopifyProduct } from '@/lib/shopify';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { getOfficialPrice } from '@/data/officialPrices';
+import { useGeolocation } from '@/hooks/useGeolocation';
+import { formatMoney } from '@/lib/money';
 
 interface SearchModalProps {
   isOpen: boolean;
@@ -13,7 +15,8 @@ interface SearchModalProps {
 
 const SearchModal = ({ isOpen, onClose }: SearchModalProps) => {
   const navigate = useNavigate();
-  const { t, isRTL } = useLanguage();
+  const { t, isRTL, language } = useLanguage();
+  const { countryCode } = useGeolocation();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<ShopifyProduct[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -61,7 +64,7 @@ const SearchModal = ({ isOpen, onClose }: SearchModalProps) => {
       setIsLoading(true);
       setHasSearched(true);
       try {
-        const products = await searchProducts(searchQuery);
+        const products = await searchProducts(searchQuery, countryCode);
         setResults(products);
       } catch (error) {
         console.error('Search error:', error);
@@ -70,7 +73,7 @@ const SearchModal = ({ isOpen, onClose }: SearchModalProps) => {
         setIsLoading(false);
       }
     }, 300);
-  }, []);
+  }, [countryCode]);
 
   const handleProductClick = (product: ShopifyProduct) => {
     setQuery('');
@@ -193,7 +196,15 @@ const SearchModal = ({ isOpen, onClose }: SearchModalProps) => {
                             {/* Price */}
                             <div className="text-right flex-shrink-0">
                               <p className="font-semibold text-primary">
-                                AED {getOfficialPrice(product.node.handle) || parseFloat(product.node.priceRange.minVariantPrice.amount).toFixed(0)}
+                                {(() => {
+                                  const marketCurrency = product.node.priceRange.minVariantPrice.currencyCode;
+                                  const officialPrice = getOfficialPrice(product.node.handle);
+                                  const amount =
+                                    marketCurrency === 'AED' && officialPrice
+                                      ? officialPrice
+                                      : product.node.priceRange.minVariantPrice.amount;
+                                  return formatMoney(amount, marketCurrency, language);
+                                })()}
                               </p>
                               <p className="text-xs text-muted-foreground group-hover:text-primary transition-colors">
                                 {t('products.viewDetails')}

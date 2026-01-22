@@ -7,6 +7,8 @@ import { fetchProductByHandle, fetchShopifyProducts, ShopifyProduct } from '@/li
 import { useCartStore } from '@/stores/cartStore';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { toast } from 'sonner';
+import { useGeolocation } from '@/hooks/useGeolocation';
+import { formatMoney } from '@/lib/money';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
@@ -193,6 +195,7 @@ const ProductDetail = () => {
   }, [handle, navigate]);
 
   const { t, language } = useLanguage();
+  const { countryCode } = useGeolocation();
   const { addItem, setOpen } = useCartStore();
 
   const [product, setProduct] = useState<ShopifyProduct | null>(null);
@@ -208,7 +211,7 @@ const ProductDetail = () => {
       setLoading(true);
       setCurrentImageIndex(0);
       try {
-        const productData = await fetchProductByHandle(resolvedHandle);
+        const productData = await fetchProductByHandle(resolvedHandle, countryCode);
         setProduct(productData);
       } catch (error) {
         console.error('Error loading product:', error);
@@ -218,13 +221,13 @@ const ProductDetail = () => {
     };
 
     loadProduct();
-  }, [resolvedHandle]);
+  }, [resolvedHandle, countryCode]);
 
   // Load suggested products - 2 DYNAMIC random recommendations
   useEffect(() => {
     const loadSuggestedProducts = async () => {
       try {
-        const products = await fetchShopifyProducts(20);
+        const products = await fetchShopifyProducts(20, countryCode);
 
         // Get 2 random recommended product handles (different each time)
         const recommendedHandles = getDynamicRecommendations(resolvedHandle);
@@ -249,7 +252,7 @@ const ProductDetail = () => {
     };
 
     loadSuggestedProducts();
-  }, [resolvedHandle]);
+  }, [resolvedHandle, countryCode]);
 
   // Image gallery navigation - combine Shopify images with local lifestyle images
   const shopifyImages = product?.node.images.edges || [];
@@ -311,7 +314,14 @@ const ProductDetail = () => {
     selectedVariant?.price.amount ||
     product?.node.priceRange.minVariantPrice.amount ||
     '0';
-  const currencyCode = 'AED';
+  const marketCurrencyCode =
+    selectedVariant?.price.currencyCode ||
+    product?.node.priceRange.minVariantPrice.currencyCode ||
+    'USD';
+  const displayAmount =
+    marketCurrencyCode === 'AED' && officialPrice
+      ? officialPrice
+      : price;
   const [isRetrying, setIsRetrying] = useState(false);
 
   const handleAddToBag = async () => {
@@ -327,7 +337,7 @@ const ProductDetail = () => {
 
       try {
         // Retry fetching from Shopify to get real variant
-        const freshProduct = await fetchProductByHandle(resolvedHandle);
+        const freshProduct = await fetchProductByHandle(resolvedHandle, countryCode);
         if (
           freshProduct &&
           !freshProduct.node.variants.edges[0]?.node.id.startsWith('local-variant-')
@@ -531,7 +541,7 @@ const ProductDetail = () => {
 
             {/* Price */}
             <p className="text-xl lg:text-2xl font-bold tracking-wider mb-8 text-[#7f4721]">
-              {currencyCode} {parseFloat(price).toFixed(0)}
+              {formatMoney(displayAmount, marketCurrencyCode, language)}
             </p>
 
             {/* Divider */}
@@ -701,7 +711,11 @@ const ProductDetail = () => {
                             <h3 className="product-title">{suggestedProduct.node.title}</h3>
                             <div className="product-price-wrapper">
                               <span className="product-price">
-                                AED {parseFloat(suggestedProduct.node.priceRange.minVariantPrice.amount).toFixed(0)}
+                                {formatMoney(
+                                  suggestedProduct.node.priceRange.minVariantPrice.amount,
+                                  suggestedProduct.node.priceRange.minVariantPrice.currencyCode,
+                                  language
+                                )}
                               </span>
                             </div>
                           </div>
