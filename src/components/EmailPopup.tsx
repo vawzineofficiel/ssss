@@ -152,7 +152,7 @@ const EmailPopup = ({ forceOpen = false, onClose }: EmailPopupProps) => {
               <img
                 src="/suqa-oud-logo-optimized.svg"
                 alt="SUQA OUD"
-                className="h-20 mb-6"
+                className="h-16 mb-6"
               />
 
               {status === 'success' ? (
