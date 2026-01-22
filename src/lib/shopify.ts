@@ -62,9 +62,8 @@ export interface ShopifyProduct {
 }
 
 // GraphQL Queries
-// NOTE: We rely on Shopify Markets via @inContext(country: $country)
 const STOREFRONT_PRODUCTS_QUERY = `
-  query GetProducts($first: Int!, $query: String, $country: CountryCode) @inContext(country: $country) {
+  query GetProducts($first: Int!, $query: String) {
     products(first: $first, query: $query) {
       edges {
         node {
@@ -114,7 +113,7 @@ const STOREFRONT_PRODUCTS_QUERY = `
 `;
 
 const STOREFRONT_PRODUCT_BY_HANDLE_QUERY = `
-  query GetProductByHandle($handle: String!, $country: CountryCode) @inContext(country: $country) {
+  query GetProductByHandle($handle: String!) {
     productByHandle(handle: $handle) {
       id
       title
@@ -258,8 +257,6 @@ export const isShopifyConfigured = (): boolean => {
   return Boolean(SHOPIFY_STOREFRONT_TOKEN && SHOPIFY_STORE_PERMANENT_DOMAIN);
 };
 
-type CountryCode = string; // Shopify expects ISO country code, e.g. "AE", "US", "JO"
-
 // Convert local ProductData to ShopifyProduct format
 const localToShopifyProduct = (data: ProductData): ShopifyProduct => {
   const images = getGalleryImages(data.handle);
@@ -307,15 +304,9 @@ const localToShopifyProduct = (data: ProductData): ShopifyProduct => {
 };
 
 // Fetch products from Shopify API, fallback to local if empty
-export const fetchShopifyProducts = async (
-  limit: number = 50,
-  countryCode?: CountryCode
-): Promise<ShopifyProduct[]> => {
+export const fetchShopifyProducts = async (limit: number = 50): Promise<ShopifyProduct[]> => {
   try {
-    const data = await storefrontApiRequest(STOREFRONT_PRODUCTS_QUERY, {
-      first: limit,
-      country: countryCode || null,
-    }) as {
+    const data = await storefrontApiRequest(STOREFRONT_PRODUCTS_QUERY, { first: limit }) as {
       data: { products: { edges: Array<{ node: ShopifyProduct['node'] }> } }
     };
 
@@ -342,15 +333,9 @@ export const fetchShopifyProducts = async (
 };
 
 // Fetch a single product by handle
-export const fetchProductByHandle = async (
-  handle: string,
-  countryCode?: CountryCode
-): Promise<ShopifyProduct | null> => {
+export const fetchProductByHandle = async (handle: string): Promise<ShopifyProduct | null> => {
   try {
-    const data = await storefrontApiRequest(STOREFRONT_PRODUCT_BY_HANDLE_QUERY, {
-      handle,
-      country: countryCode || null,
-    }) as {
+    const data = await storefrontApiRequest(STOREFRONT_PRODUCT_BY_HANDLE_QUERY, { handle }) as {
       data: { productByHandle: ShopifyProduct['node'] | null }
     };
 
@@ -380,15 +365,11 @@ export const fetchProductByHandle = async (
 };
 
 // Search products
-export const searchProducts = async (
-  query: string,
-  countryCode?: CountryCode
-): Promise<ShopifyProduct[]> => {
+export const searchProducts = async (query: string): Promise<ShopifyProduct[]> => {
   try {
     const data = await storefrontApiRequest(STOREFRONT_PRODUCTS_QUERY, {
       first: 20,
       query: `title:*${query}*`,
-      country: countryCode || null,
     }) as { data: { products: { edges: Array<{ node: ShopifyProduct['node'] }> } } };
 
     const shopifyProducts = data.data.products.edges;
@@ -425,19 +406,6 @@ export const createShopifyCheckout = async (
   items: Array<{ variantId: string; quantity: number }>
 ): Promise<string | null> => {
   try {
-    // Derive buyer country from the same cache used by useGeolocation (auto + manual override)
-    // This ensures Shopify Markets uses the same currency in checkout.
-    const buyerCountryCode: string | null = (() => {
-      try {
-        const raw = localStorage.getItem('suqa-country-v2');
-        if (!raw) return null;
-        const parsed = JSON.parse(raw);
-        return parsed?.data?.countryCode || null;
-      } catch {
-        return null;
-      }
-    })();
-
     // Check if using local variants - show error and prompt to refresh
     const hasLocalVariants = items.some(item => item.variantId.startsWith('local-variant-'));
 
@@ -457,10 +425,7 @@ export const createShopifyCheckout = async (
     }));
 
     const data = await storefrontApiRequest(CART_CREATE_MUTATION, {
-      input: {
-        lines,
-        buyerIdentity: buyerCountryCode ? { countryCode: buyerCountryCode } : undefined,
-      },
+      input: { lines },
     }) as {
       data: {
         cartCreate: {
