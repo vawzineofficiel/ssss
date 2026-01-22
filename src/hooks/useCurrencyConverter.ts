@@ -150,16 +150,27 @@ export const useCurrencyConverter = () => {
     return priceInAED * rate;
   }, [state.rates, displayCurrency]);
 
+  // Get decimal places based on currency rules
+  const getCurrencyDecimals = useCallback((currency: string): number => {
+    // Currencies with 3 decimal places
+    if (['KWD', 'BHD', 'OMR'].includes(currency)) return 3;
+    // Currencies with no decimal places
+    if (['JPY', 'KRW', 'VND'].includes(currency)) return 0;
+    // All others use 2 decimal places
+    return 2;
+  }, []);
+
   // Format price with currency symbol
   const formatPrice = useCallback((priceInAED: number, targetCurrency?: string): string => {
     const currency = targetCurrency || displayCurrency;
     const convertedPrice = convertPrice(priceInAED, currency);
     const symbol = currencySymbols[currency] || currency;
+    const decimals = getCurrencyDecimals(currency);
     
-    // Format based on currency
+    // Format based on currency rules
     const formattedAmount = convertedPrice.toLocaleString('en-US', {
-      minimumFractionDigits: currency === 'JPY' ? 0 : 2,
-      maximumFractionDigits: currency === 'JPY' ? 0 : 2,
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
     });
 
     // For Arabic currencies, put symbol after
@@ -168,7 +179,7 @@ export const useCurrencyConverter = () => {
     }
     
     return `${symbol}${formattedAmount}`;
-  }, [convertPrice, displayCurrency]);
+  }, [convertPrice, displayCurrency, getCurrencyDecimals]);
 
   // Get both original and converted price
   const getPriceDisplay = useCallback((priceInAED: number): {
