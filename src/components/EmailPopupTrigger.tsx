@@ -1,0 +1,61 @@
+import { useState } from 'react';
+import { motion } from 'framer-motion';
+import { useLanguage } from '@/contexts/LanguageContext';
+import EmailPopup from './EmailPopup';
+
+const EmailPopupTrigger = () => {
+  const { t, isRTL } = useLanguage();
+  const [isPopupOpen, setIsPopupOpen] = useState(false);
+
+  return (
+    <>
+      {/* Side trigger button */}
+      <motion.button
+        onClick={() => setIsPopupOpen(true)}
+        className={`fixed top-1/2 -translate-y-1/2 z-[100] bg-[#7f4721] hover:bg-[#6a3a1b] text-white py-3 px-2 transition-all duration-300 shadow-lg ${
+          isRTL 
+            ? 'right-0 rounded-l-lg hover:translate-x-[-4px]' 
+            : 'left-0 rounded-r-lg hover:translate-x-[4px]'
+        }`}
+        initial={{ 
+          x: isRTL ? 10 : -10, 
+          opacity: 0 
+        }}
+        animate={{ 
+          x: 0, 
+          opacity: 1 
+        }}
+        transition={{ 
+          duration: 0.5, 
+          delay: 1 
+        }}
+        whileHover={{ 
+          scale: 1.02,
+          boxShadow: '0 8px 25px rgba(127, 71, 33, 0.4)'
+        }}
+        aria-label={t('emailPopup.triggerText')}
+      >
+        <span 
+          className="block font-majalla font-bold text-sm tracking-wider"
+          style={{ 
+            writingMode: 'vertical-rl',
+            textOrientation: isRTL ? 'mixed' : 'mixed',
+            transform: isRTL ? 'rotate(180deg)' : 'rotate(180deg)'
+          }}
+        >
+          {t('emailPopup.triggerText')}
+        </span>
+      </motion.button>
+
+      {/* Popup controlled by trigger */}
+      {isPopupOpen && (
+        <EmailPopup 
+          forceOpen={true} 
+          onClose={() => setIsPopupOpen(false)} 
+        />
+      )}
+    </>
+  );
+};
+
+export default EmailPopupTrigger;
