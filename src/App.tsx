@@ -15,6 +15,8 @@ import TheExperience from "./pages/TheExperience";
 import TheCraft from "./pages/TheCraft";
 import Categories from "./pages/Categories";
 import FloatingWhatsApp from "./components/FloatingWhatsApp";
+import EmailPopup from "./components/EmailPopup";
+import EmailPopupTrigger from "./components/EmailPopupTrigger";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import ShippingPolicy from "./pages/ShippingPolicy";
 import ReturnPolicy from "./pages/ReturnPolicy";
@@ -44,6 +46,8 @@ const App = () => (
               <BrowserRouter>
                 <CartSyncManager />
                 <FloatingWhatsApp />
+                <EmailPopup />
+                <EmailPopupTrigger />
                 <ScrollToTopOnNavigate />
                 <Routes>
                   <Route path="/" element={<Index />} />

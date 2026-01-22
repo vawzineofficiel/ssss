@@ -240,6 +240,20 @@ export const ar = {
     sampler: 'شحن مجاني حول العالم',
   },
   
+  // Email Popup
+  emailPopup: {
+    title: 'احصل على خصم 10% على طلبك',
+    subtitle: 'سجّل واحصل على خصمك الفوري.',
+    placeholder: 'البريد الإلكتروني',
+    submit: 'احصل على الخصم',
+    noThanks: 'لا، شكراً',
+    consent: 'أنت توافق على استلام رسائل بريد إلكتروني ويمكنك إلغاء الاشتراك في أي وقت.',
+    success: 'تحقق من بريدك الإلكتروني للحصول على كود الخصم!',
+    triggerText: 'خصم 10%',
+    error: 'حدث خطأ. يرجى المحاولة مرة أخرى.',
+    invalidEmail: 'يرجى إدخال بريد إلكتروني صحيح.',
+  },
+  
   // Our Story Page
   ourStoryPage: {
     heroTitle: 'قصتنا',

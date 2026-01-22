@@ -240,6 +240,20 @@ export const en = {
     sampler: "Free Shipping Worldwide",
   },
   
+  // Email Popup
+  emailPopup: {
+    title: 'Get 10% OFF your order',
+    subtitle: 'Sign up and unlock your instant discount.',
+    placeholder: 'Email address',
+    submit: 'Claim discount',
+    noThanks: 'No, thanks',
+    consent: 'You are signing up to receive communication via email and can unsubscribe at any time.',
+    success: 'Check your email for your discount code!',
+    triggerText: 'Get 10% OFF',
+    error: 'Something went wrong. Please try again.',
+    invalidEmail: 'Please enter a valid email address.',
+  },
+  
   // Our Story Page
   ourStoryPage: {
     heroTitle: 'OUR STORY',
