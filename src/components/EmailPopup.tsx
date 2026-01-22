@@ -130,7 +130,7 @@ const EmailPopup = ({ forceOpen = false, onClose }: EmailPopupProps) => {
 
           {/* Modal */}
           <motion.div
-            className="relative w-full max-w-[450px] bg-[#2a2a2a] rounded-2xl overflow-hidden shadow-2xl"
+            className="relative w-full max-w-[450px] bg-black/80 backdrop-blur-xl rounded-2xl overflow-hidden shadow-2xl border border-white/10"
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
