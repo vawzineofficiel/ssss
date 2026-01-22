@@ -3,9 +3,11 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, Minus, Plus, Trash2, ShoppingBag, Loader2, ExternalLink, Lock } from 'lucide-react';
 import { useCartStore } from '@/stores/cartStore';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 const CartDrawer = () => {
   const { t, isRTL } = useLanguage();
+  const { formatPrice } = useCurrency();
   const { 
     items, 
     isOpen, 
@@ -191,7 +193,7 @@ const CartDrawer = () => {
                             </p>
                           )}
                           <p className="text-primary font-semibold mt-2">
-                            {item.price.currencyCode} {parseFloat(item.price.amount).toFixed(2)}
+                            {formatPrice(parseFloat(item.price.amount))}
                           </p>
 
                           {/* Quantity Controls */}
@@ -233,7 +235,7 @@ const CartDrawer = () => {
                   <div className="flex justify-between items-center">
                     <span className="text-lg font-medium">{t('cart.total')}</span>
                     <span className="text-2xl font-display text-primary">
-                      {items[0]?.price.currencyCode || 'USD'} {totalPrice.toFixed(2)}
+                      {formatPrice(totalPrice)}
                     </span>
                   </div>
 

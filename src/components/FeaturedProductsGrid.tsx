@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { fetchShopifyProducts, ShopifyProduct } from '@/lib/shopify';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { useCurrency } from '@/contexts/CurrencyContext';
 import { getOfficialPrice } from '@/data/officialPrices';
 
 // Homepage-specific images for Best Sellers section
@@ -35,7 +36,7 @@ interface Product {
   id: string;
   handle: string;
   name: string;
-  price: string;
+  priceAED: number; // Store raw price for conversion
   image: string;
   hoverImage?: string;
   isSignature?: boolean;
@@ -63,6 +64,7 @@ const ProductCard = React.forwardRef<HTMLLIElement, ProductCardProps>(({
   const [isHovered, setIsHovered] = useState(false);
   const [imageLoaded, setImageLoaded] = useState(false);
   const { t } = useLanguage();
+  const { formatPrice } = useCurrency();
   
   // Detect mobile for reduced animations
   const isMobile = useMemo(() => typeof window !== 'undefined' && window.innerWidth < 768, []);
@@ -135,7 +137,7 @@ const ProductCard = React.forwardRef<HTMLLIElement, ProductCardProps>(({
             <div className="product-info-inner">
               <h3 className="product-title">{product.name}</h3>
               <div className="product-price-wrapper">
-                <span className="product-price">{product.price}</span>
+                <span className="product-price">{formatPrice(product.priceAED)}</span>
               </div>
             </div>
           </div>
@@ -167,13 +169,12 @@ const FeaturedProductsGrid = ({
         const formattedProducts: Product[] = filteredProducts.map((p: ShopifyProduct) => {
           const handle = p.node.handle.toLowerCase();
           const officialPrice = getOfficialPrice(handle);
+          const priceAED = officialPrice || parseFloat(p.node.priceRange.minVariantPrice.amount);
           return {
             id: p.node.id,
             handle: p.node.handle,
             name: handle === 'gcc-signature' ? 'GCC' : p.node.title,
-            price: officialPrice 
-              ? `AED ${officialPrice}` 
-              : `AED ${parseFloat(p.node.priceRange.minVariantPrice.amount).toFixed(0)}`,
+            priceAED,
             image: homepageImages[handle] || p.node.images.edges[0]?.node.url || '',
             hoverImage: hoverImages[handle] || p.node.images.edges[1]?.node.url,
             isSignature: handle === 'gcc-signature',
