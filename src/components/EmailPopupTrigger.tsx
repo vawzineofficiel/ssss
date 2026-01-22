@@ -12,14 +12,14 @@ const EmailPopupTrigger = () => {
       {/* Side trigger button */}
       <motion.button
         onClick={() => setIsPopupOpen(true)}
-        className={`fixed top-1/2 -translate-y-1/2 z-[100] bg-suqa-gold hover:bg-[#b8891a] text-white py-3 px-2 transition-all duration-300 shadow-lg ${
+        className={`fixed top-1/2 -translate-y-1/2 z-[100] bg-suqa-gold hover:bg-[#b8891a] text-white py-3 px-2 transition-all duration-300 shadow-lg opacity-100 ${
           isRTL 
             ? 'right-0 rounded-l-lg hover:translate-x-[-4px]' 
             : 'left-0 rounded-r-lg hover:translate-x-[4px]'
         }`}
         initial={{ 
           x: isRTL ? 10 : -10, 
-          opacity: 0 
+          opacity: 1 
         }}
         animate={{ 
           x: 0, 
@@ -27,7 +27,7 @@ const EmailPopupTrigger = () => {
         }}
         transition={{ 
           duration: 0.5, 
-          delay: 1 
+          delay: 0.5 
         }}
         whileHover={{ 
           scale: 1.02,
