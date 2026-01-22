@@ -61,6 +61,12 @@ export interface ShopifyProduct {
   hoverImage?: string;
 }
 
+// Localization (Shopify Markets currency by country)
+export interface ShopifyLocalization {
+  countryIsoCode: string;
+  currencyIsoCode: string;
+}
+
 // GraphQL Queries
 // NOTE: We rely on Shopify Markets via @inContext(country: $country)
 const STOREFRONT_PRODUCTS_QUERY = `
@@ -177,6 +183,19 @@ const CART_CREATE_MUTATION = `
       userErrors {
         field
         message
+      }
+    }
+  }
+`;
+
+const LOCALIZATION_QUERY = `
+  query Localization($country: CountryCode) @inContext(country: $country) {
+    localization {
+      country {
+        isoCode
+        currency {
+          isoCode
+        }
       }
     }
   }
@@ -338,6 +357,34 @@ export const fetchShopifyProducts = async (
     console.error('Error fetching from Shopify, falling back to local:', error);
     const coreProducts = productsDatabase.filter(p => p.isCore);
     return coreProducts.map(localToShopifyProduct);
+  }
+};
+
+export const fetchShopifyLocalization = async (
+  countryCode?: CountryCode
+): Promise<ShopifyLocalization | null> => {
+  try {
+    const data = await storefrontApiRequest(LOCALIZATION_QUERY, {
+      country: countryCode || null,
+    }) as {
+      data?: {
+        localization?: {
+          country?: {
+            isoCode?: string;
+            currency?: { isoCode?: string };
+          };
+        };
+      };
+    };
+
+    const iso = data?.data?.localization?.country?.isoCode;
+    const currency = data?.data?.localization?.country?.currency?.isoCode;
+    if (!iso || !currency) return null;
+
+    return { countryIsoCode: iso, currencyIsoCode: currency };
+  } catch (error) {
+    console.error("Error fetching Shopify localization:", error);
+    return null;
   }
 };
 

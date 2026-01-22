@@ -1,13 +1,12 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Globe, Search, ShoppingBag, User, ChevronDown, Menu, X, LogOut, Languages } from 'lucide-react';
+import { Search, ShoppingBag, User, Menu, X, LogOut, Languages } from 'lucide-react';
 import { useCartStore } from '@/stores/cartStore';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
-import { useGeolocation } from '@/hooks/useGeolocation';
 import CartDrawer from './CartDrawer';
 import SearchModal from './SearchModal';
-import CountrySelector from './CountrySelector';
+import CountryCurrencyDropdown from './CountryCurrencyDropdown';
 interface HeaderProps {
   variant?: 'transparent' | 'solid';
 }
@@ -27,19 +26,12 @@ const Header = ({
     loading: authLoading
   } = useAuth();
   const {
-    countryCode,
-    flag,
-    currency,
-    isLoading: locationLoading
-  } = useGeolocation();
-  const {
     setOpen: setCartOpen,
     getTotalItems
   } = useCartStore();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isHidden, setIsHidden] = useState(false);
   const [lastScrollY, setLastScrollY] = useState(0);
-  const [isCountryOpen, setIsCountryOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
@@ -127,32 +119,7 @@ const Header = ({
         <div className="header-top-row">
           {/* Left - Country & Language Selector */}
           <div className="header-left min-w-[80px] sm:min-w-[100px] md:min-w-[150px]">
-            {/* Country Selector with Dynamic Flag - Clean Display */}
-            <button 
-              className="group flex items-center gap-2" 
-              onClick={() => setIsCountryOpen(true)} 
-              aria-label="Select country and currency"
-            >
-              {locationLoading ? (
-                <div className="w-8 h-8 rounded-full bg-muted/50 animate-pulse" />
-              ) : (
-                <>
-                  {/* Flag Only - No Container */}
-                  <span 
-                    className="text-3xl sm:text-4xl transition-transform duration-300 group-hover:scale-110"
-                    role="img"
-                    aria-label={`Flag of ${countryCode}`}
-                  >
-                    {flag}
-                  </span>
-
-                  {/* Currency (Shopify Markets) */}
-                  <span className="text-xs sm:text-sm font-medium px-2 py-1 rounded-full bg-muted text-foreground border border-border">
-                    {currency}
-                  </span>
-                </>
-              )}
-            </button>
+            <CountryCurrencyDropdown />
 
             {/* Language Toggle */}
             <button onClick={toggleLanguage} className="header-icon-premium group hidden md:flex items-center gap-1 px-2 py-1 rounded-md hover:bg-muted/50 transition-colors" aria-label="Toggle language">
@@ -279,16 +246,7 @@ const Header = ({
             </button>
             
             {/* Country selector for mobile - Premium Display */}
-            <button className="flex items-center gap-4 py-3" style={{
-              color: 'hsl(22 59% 31%)'
-            }} onClick={() => {
-              setIsMobileMenuOpen(false);
-              setIsCountryOpen(true);
-            }}>
-              <span className="text-3xl">{flag}</span>
-              <span className={`text-xl font-medium ${isRTL ? '' : 'tracking-wide'}`}>{countryCode}</span>
-              <ChevronDown className="h-4 w-4" />
-            </button>
+            {/* Country selector is available in the header */}
           </div>
         </div>
       </div>
@@ -299,9 +257,6 @@ const Header = ({
 
     {/* Search Modal */}
     <SearchModal isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
-
-    {/* Country Selector Modal */}
-    <CountrySelector isOpen={isCountryOpen} onClose={() => setIsCountryOpen(false)} />
   </>;
 };
 export default Header;
