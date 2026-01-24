@@ -72,9 +72,17 @@ const Auth = () => {
       if (error) {
         if (error.message.includes('Invalid login credentials')) {
           toast.error(isRTL ? 'بيانات الدخول غير صحيحة' : 'Invalid email or password');
+        } else if (error.message.includes('Email not confirmed')) {
+          toast.error(isRTL 
+            ? 'يرجى تأكيد بريدك الإلكتروني أولاً' 
+            : 'Please confirm your email first');
         } else if (error.message.includes('User already registered')) {
           toast.error(isRTL ? 'هذا البريد الإلكتروني مسجل بالفعل' : 'This email is already registered');
           setMode('signin');
+        } else if (error.message.includes('rate limit') || error.message.includes('429')) {
+          toast.error(isRTL 
+            ? 'محاولات كثيرة. انتظر قليلاً ثم حاول مجدداً' 
+            : 'Too many attempts. Please wait and try again');
         } else {
           toast.error(error.message);
         }

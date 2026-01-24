@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useLanguage } from '@/contexts/LanguageContext';
 import EmailPopup from './EmailPopup';
@@ -6,6 +7,12 @@ import EmailPopup from './EmailPopup';
 const EmailPopupTrigger = () => {
   const { t, isRTL } = useLanguage();
   const [isPopupOpen, setIsPopupOpen] = useState(false);
+  const location = useLocation();
+
+  // Hide on auth page
+  if (location.pathname === '/auth') {
+    return null;
+  }
 
   return (
     <>
